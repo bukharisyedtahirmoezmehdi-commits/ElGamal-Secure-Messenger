@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>ElGamal Messenger</title>
+<style>
+:root{color-scheme:dark;--bg:#030806;--panel:#07130d;--panel2:#0a1b11;--line:#174329;--text:#d8ffe5;--muted:#78a88a;--accent:#39ff78;--accent2:#00dca8;--danger:#ff7373;font-family:"Consolas","Courier New",monospace}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);padding:24px;background-color:var(--bg);background-image:linear-gradient(#0b251344 1px,transparent 1px),linear-gradient(90deg,#0b251344 1px,transparent 1px),radial-gradient(ellipse at 50% -20%,#0d4a27 0,transparent 55%);background-size:28px 28px,28px 28px,auto}
+.shell{max-width:1080px;margin:0 auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;padding:14px 17px;border:1px solid var(--line);background:#041009eF;box-shadow:0 0 25px #39ff7815}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border:1px solid var(--accent);border-radius:8px;display:grid;place-items:center;background:#092313;color:var(--accent);font-size:25px;font-weight:900;text-shadow:0 0 12px var(--accent);box-shadow:0 0 18px #39ff7833}
+h1{font-size:21px;margin:0;letter-spacing:1px;text-transform:uppercase;color:var(--accent);text-shadow:0 0 12px #39ff7866}.subtitle{margin:4px 0 0;color:var(--muted);font-size:11px;letter-spacing:.5px}.local-pill{border:1px solid #247744;background:#061a0d;color:var(--accent);padding:8px 12px;font-size:11px;letter-spacing:1px}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:18px}.card{background:linear-gradient(145deg,#08170eF2,#040c07F5);border:1px solid var(--line);border-radius:5px;padding:22px;box-shadow:0 0 28px #00ff6610,inset 0 0 22px #0d3b1b22}
+.card h2{font-size:14px;margin:0 0 5px;color:var(--accent);letter-spacing:1px;text-transform:uppercase}.hint{font-size:12px;color:var(--muted);margin:0 0 18px;line-height:1.5}.section-head{display:flex;align-items:center;gap:10px;margin-bottom:18px}.step{width:29px;height:29px;border:1px solid #27834a;display:grid;place-items:center;color:var(--accent);font-size:12px;font-weight:800;background:#071b0e}
+label{display:block;font-size:11px;color:#8edba5;font-weight:700;margin:14px 0 7px;letter-spacing:1.2px}
+input,select,textarea{width:100%;background:#020905;border:1px solid #205433;border-radius:3px;color:var(--text);padding:13px 14px;font:inherit;font-size:13px;outline:none;transition:.18s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px #39ff7822,0 0 15px #39ff7822}textarea{min-height:116px;resize:vertical}
+button{border:1px solid var(--accent);border-radius:3px;padding:12px 15px;font:inherit;font-size:12px;letter-spacing:.4px;font-weight:800;cursor:pointer;transition:transform .15s,filter .15s}
+button:hover{filter:brightness(1.15);transform:translateY(-1px);box-shadow:0 0 14px #39ff7833}button:active{transform:translateY(0)}
+.primary{background:var(--accent);color:#001b09;text-shadow:none}.secondary{background:#071b0e;color:var(--accent);border-color:#247744}.wide{width:100%;margin-top:13px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.send-row{display:flex;gap:10px;align-items:stretch}.send-row textarea{flex:1}.send-row button{min-width:130px;align-self:stretch}
+.rightcol{display:flex;flex-direction:column;gap:18px}.identity{display:flex;align-items:center;gap:12px;padding:14px;background:#041009;border:1px solid #174329;margin-top:14px}
+.avatar{width:38px;height:38px;border:1px solid var(--accent);background:#092313;display:grid;place-items:center;font-weight:900;color:var(--accent);text-shadow:0 0 10px var(--accent)}.identity small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.messages{display:flex;flex-direction:column;gap:10px;margin-top:15px;max-height:420px;overflow:auto}
+.msg{max-width:100%;padding:13px 14px;background:#071b0e;border:1px solid #205433;border-left:3px solid var(--accent);overflow-wrap:anywhere}
+.msg small{display:block;color:var(--accent);font-size:10px;font-weight:800;margin-bottom:6px;letter-spacing:1px}.msg div{font-size:13px;line-height:1.5;white-space:pre-wrap}
+.empty{border:1px dashed #205433;padding:24px;text-align:center;color:var(--muted);font-size:12px}
+#status{margin-top:18px;border:1px solid #247744;background:#06170c;color:#9df7b5;padding:13px 15px;border-radius:3px;font-size:11px;line-height:1.5;white-space:pre-wrap}
+.foot{color:#668d72;font-size:10px;line-height:1.55;margin:15px 3px 0}
+@media(max-width:760px){body{padding:14px}.layout{grid-template-columns:1fr}.topbar{align-items:flex-start}.local-pill{font-size:9px}.card{padding:18px}.rightcol{display:contents}}
+@media(max-width:430px){body{padding:9px}.topbar{margin:5px 2px 16px;padding:12px}.logo{width:42px;height:42px}.local-pill{display:none}.send-row{display:block}.send-row button{width:100%;margin-top:9px;min-height:44px}.actions{grid-template-columns:1fr 1fr}.card{padding:16px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><div class="logo">&gt;_</div><div><h1>ELGAMAL // SECURE TERMINAL</h1><p class="subtitle">ENCRYPTED COMMUNICATIONS // LOCAL NETWORK</p></div></div>
+    <div class="local-pill">● SYSTEM ONLINE</div>
+  </header>
+
+  <div class="layout">
+    <div class="card">
+      <section>
+        <div class="section-head"><div class="step">01</div><div><h2>Your account</h2><p class="subtitle">Register or restore this browser's identity</p></div></div>
+        <label for="username">USERNAME</label>
+        <input id="username" placeholder="Enter your username" autocomplete="username">
+        <button id="setup" class="primary wide">Create / register this phone's key</button>
+        <div class="identity"><div class="avatar" id="avatar">?</div><div><strong id="identityName">Not connected</strong><small id="identityHint">Set up your account to start messaging</small></div></div>
+      </section>
+
+      <section style="margin-top:28px">
+        <div class="section-head"><div class="step">02</div><div><h2>Compose a message</h2><p class="subtitle">Choose a recipient and send encrypted text</p></div></div>
+        <label for="receiver">SEND TO</label>
+        <select id="receiver"><option value="">Load users first</option></select>
+        <label for="message">MESSAGE</label>
+        <div class="send-row"><textarea id="message" placeholder="Write something..."></textarea><button id="send" class="primary">Encrypt &amp; send ↗</button></div>
+        <div class="actions"><button id="loadUsers" class="secondary">↻ Refresh users</button><button id="inbox" class="secondary">↓ Refresh inbox</button></div>
+      </section>
+      <div id="status" role="status" aria-live="polite">Status: Open this page using your laptop's Wi-Fi IP address.</div>
+      <p class="foot">Educational prototype only. This version uses small demonstration parameters and has no account authentication. Do not use it for confidential or real-world private messages.</p>
+    </div>
+
+    <aside class="rightcol">
+      <div class="card">
+        <div class="section-head"><div class="step">03</div><div><h2>Your inbox</h2><p class="subtitle">Messages delivered to this account</p></div></div>
+        <div id="messages" class="messages"><div class="empty">Your messages will appear here.<br>Refresh your inbox to check for new messages.</div></div>
+      </div>
+      <div class="card">
+        <h2>How it works</h2>
+        <p class="hint" style="margin:9px 0 0">Messages are encrypted in the browser before being sent to your Python server. The server stores the ciphertext in SQLite.</p>
+        <div class="identity"><div class="avatar" style="background:linear-gradient(135deg,#55d6a5,#269b8d)">✓</div><div><strong>Local server</strong><small>Connected through your Wi-Fi network</small></div></div>
+      </div>
+    </aside>
+  </div>
+</div>
+<script>
+"use strict";
+const P=467,G=2,$=id=>document.getElementById(id),statusBox=$("status");
+let currentUser="";
+function status(s){statusBox.textContent=s}
+function modPow(base,exp,mod){let r=1n,b=BigInt(base)%BigInt(mod),e=BigInt(exp),m=BigInt(mod);while(e>0n){if(e&1n)r=r*b%m;b=b*b%m;e>>=1n}return Number(r)}
+function modInverse(a,p){return modPow(a,p-2,p)}
+function randomInt(min,max){const range=max-min+1,buf=new Uint32Array(1),limit=Math.floor(0x100000000/range)*range;let n;do{crypto.getRandomValues(buf);n=buf[0]}while(n>=limit);return min+n%range}
+function keyName(n){return "elgamal-demo-private-"+n}
+function getPrivateKey(n){const v=localStorage.getItem(keyName(n));return v===null?null:Number(v)}
+async function api(path,options={}){const r=await fetch(path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||`HTTP ${r.status}`);return d}
+function updateIdentity(name){$("identityName").textContent=name;$("identityHint").textContent="Private key is saved in this browser";$("avatar").textContent=(name[0]||"?").toUpperCase()}
+async function loadUsers(){const users=await api("/users"),s=$("receiver");s.innerHTML="";users.filter(n=>n!==currentUser).forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;s.appendChild(o)});if(!s.options.length){const o=document.createElement("option");o.value="";o.textContent="No other registered users";s.appendChild(o)}status("Registered users: "+(users.join(", ")||"none"))}
+$("setup").addEventListener("click",async()=>{try{const name=$("username").value.trim();if(!name)throw Error("Enter your username.");const old=getPrivateKey(name);if(old!==null&&!confirm("Create a new key? This replaces the public key on the server and old messages may become unreadable.")){currentUser=name;updateIdentity(name);await loadUsers();status("Using existing private key for "+name);return}const x=randomInt(2,P-2),y=modPow(G,x,P);await api("/register",{method:"POST",body:JSON.stringify({username:name,p:P,g:G,y})});localStorage.setItem(keyName(name),String(x));currentUser=name;updateIdentity(name);status("Registered "+name+". Private key saved in this browser.");await loadUsers()}catch(e){status("Error: "+e.message)}});
+$("loadUsers").addEventListener("click",async()=>{try{currentUser=$("username").value.trim();await loadUsers()}catch(e){status("Error: "+e.message)}});
+$("send").addEventListener("click",async()=>{try{const sender=$("username").value.trim(),receiver=$("receiver").value,message=$("message").value;if(!sender||getPrivateKey(sender)===null)throw Error("Set up this phone first.");if(!receiver)throw Error("Choose a registered receiver.");if(!message)throw Error("Type a message.");const pk=await api("/public-key/"+encodeURIComponent(receiver)),bytes=new TextEncoder().encode(message);const ciphertext=Array.from(bytes,byte=>{const m=byte+1,k=randomInt(2,P-2),c1=modPow(G,k,P),shared=modPow(pk.y,k,P),c2=m*shared%P;return[c1,c2]});await api("/send",{method:"POST",body:JSON.stringify({sender,receiver,ciphertext})});$("message").value="";status("Encrypted message sent to "+receiver)}catch(e){status("Error: "+e.message)}});
+$("inbox").addEventListener("click",async()=>{try{
+  const name=$("username").value.trim(),x=getPrivateKey(name);
+  if(!name||x===null)throw Error("This browser has no saved private key for this username. Set it up first.");
+  const items=await api("/inbox/"+encodeURIComponent(name)),area=$("messages");
+  area.innerHTML="";
+  for(const item of items){
+    const bubble=document.createElement("div");
+    const from=document.createElement("small");
+    const cipherLabel=document.createElement("small");
+    const cipherBody=document.createElement("div");
+    const decryptButton=document.createElement("button");
+    const plainLabel=document.createElement("small");
+    const plainBody=document.createElement("div");
+
+    bubble.className="msg";
+    from.textContent="FROM "+item.sender;
+    cipherLabel.textContent="ENCRYPTED CIPHERTEXT";
+    cipherLabel.style.marginTop="8px";
+    cipherBody.textContent=JSON.stringify(item.ciphertext);
+    cipherBody.style.whiteSpace="pre-wrap";
+    decryptButton.type="button";
+    decryptButton.className="secondary";
+    decryptButton.textContent="Decrypt message";
+    decryptButton.style.marginTop="12px";
+    plainLabel.textContent="DECRYPTED MESSAGE";
+    plainLabel.style.marginTop="12px";
+    plainBody.textContent="";
+    plainBody.style.display="none";
+
+    decryptButton.addEventListener("click",()=>{
+      try{
+        const bytes=item.ciphertext.map(pair=>{
+          const[c1,c2]=pair;
+          const shared=modPow(c1,x,P);
+          const m=c2*modInverse(shared,P)%P;
+          if(m<1||m>256)throw Error("Invalid ciphertext");
+          return m-1;
+        });
+        const message=new TextDecoder("utf-8",{fatal:true}).decode(new Uint8Array(bytes));
+        plainBody.textContent=message;
+        plainLabel.style.display="block";
+        plainBody.style.display="block";
+        decryptButton.textContent="Decrypted";
+        decryptButton.disabled=true;
+      }catch(e){
+        plainLabel.style.display="block";
+        plainBody.style.display="block";
+        plainBody.textContent="Cannot decrypt this message with the private key saved in this browser.";
+        status("Decryption error: "+e.message);
+      }
+    });
+
+    plainLabel.style.display="none";
+    bubble.append(from,cipherLabel,cipherBody,decryptButton,plainLabel,plainBody);
+    area.appendChild(bubble);
+  }
+  if(!items.length)area.innerHTML='<div class="empty">No messages yet.<br>Your inbox is clear.</div>';
+  status("Inbox refreshed. Messages found: "+items.length+". Ciphertext is shown before decryption.");
+}catch(e){status("Error: "+e.message)}});
+</script>
+</body>
+</html>
